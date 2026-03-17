@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkPOS – One POS Does All</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Sora:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --ink: #0a0a0a;
+            --off-white: #F9F8F6;
+            --white: #ffffff;
+            --accent: hsl(3, 63%, 60%);
+            --accent-dark: #b84843;
+            --accent-pale: #fdf0ef;
+            --gold: #EFE9E3;
+            --gold-light: #f0d49a;
+            --border: #e6e1d9;
+            --border-dark: #c8c2b8;
+            --text: #2c2825;
+            --muted: #7a736a;
+            --light-bg: #f4f2ee;
+            --dark-bg: #0f0e0c;
+            --r: 12px;
+            --r-lg: 20px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, .06);
+            --shadow-md: 0 8px 32px rgba(0, 0, 0, .09);
+            --shadow-lg: 0 24px 64px rgba(0, 0, 0, .13);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            background: var(--off-white);
+            color: var(--text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased
+        }
+
+        h1,
+        h2,
+        h3 {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--ink);
+            line-height: 1.1
+        }
+
+        h4,
+        h5,
+        h6 {
+            font-family: 'Sora', sans-serif;
+            color: var(--ink)
+        }
+
+        img {
+            display: block
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            height: 68px;
+            background: rgba(249, 247, 244, .96);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            transition: box-shadow .3s
+        }
+
+        nav.scrolled {
+            box-shadow: 0 4px 32px rgba(0, 0, 0, .07)
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            gap: 10px
+        }
+
+        .nav-logo-img {
+            height: 38px;
+            width: auto
+        }
+
+        .nav-logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--ink);
+            display: none
+        }
+
+        .nav-logo-text span {
+            color: var(--accent)
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+            list-style: none
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 400;
+            font-size: .8rem;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            transition: color .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--accent)
+        }
+
+        .nav-cta {
+            background: var(--ink) !important;
+            color: #fff !important;
+            padding: 9px 22px !important;
+            border-radius: 6px !important;
+            font-weight: 500 !important;
+            letter-spacing: .05em !important;
+            text-transform: uppercase !important;
+            font-size: .78rem !important;
+            transition: background .2s !important
+        }
+
+        .nav-cta:hover {
+            background: var(--accent) !important
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px
+        }
+
+        .hamburger span {
+            display: block;
+            width: 22px;
+            height: 1.5px;
+            background: var(--ink);
+            border-radius: 2px;
+            transition: all .3s
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            padding: 100px 0 80px;
+            gap: 0;
+            position: relative;
+            background: var(--off-white);
+            overflow: hidden
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 15%;
+            bottom: 15%;
+            width: 3px;
+            background: linear-gradient(180deg, transparent, var(--accent), transparent)
+        }
+
+        .hero-content {
+            padding: 0 6% 0 8%
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 20px
+        }
+
+        .hero-eyebrow::before {
+            content: '';
+            width: 24px;
+            height: 1.5px;
+            background: var(--accent)
+        }
+
+        .hero h1 {
+            font-size: clamp(3.5rem, 6vw, 6rem);
+            line-height: 1.02;
+            margin-bottom: 20px;
+            font-weight: 700
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            color: var(--accent)
+        }
+
+        .hero-rule {
+            width: 48px;
+            height: 2px;
+            background: var(--accent);
+            margin-bottom: 24px;
+            border-radius: 2px
+        }
+
+        .hero-desc {
+            font-size: .97rem;
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 460px;
+            margin-bottom: 40px;
+            font-weight: 300
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 48px
+        }
+
+        .btn-primary {
+            background: var(--ink);
+            color: #fff;
+            padding: 14px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: .86rem;
+            letter-spacing: .05em;
+            transition: all .25s;
+            border: 1.5px solid var(--ink)
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            border-color: var(--accent)
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--ink);
+            padding: 14px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: .86rem;
+            letter-spacing: .05em;
+            border: 1.5px solid var(--border-dark);
+            transition: all .25s
+        }
+
+        .btn-outline:hover {
+            border-color: var(--ink)
+        }
+
+        .trust-strip {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .trust-label {
+            font-size: .68rem;
+            font-weight: 500;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--muted)
+        }
+
+        .trust-pill {
+            background: var(--white);
+            border: 1px solid var(--border);
+            padding: 5px 14px;
+            border-radius: 40px;
+            font-size: .68rem;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: .07em;
+            text-transform: uppercase
+        }
+
+        .hero-visual {
+            position: relative;
+            padding: 0 5% 0 3%;
+            display: flex;
+            flex-direction: column;
+            gap: 0
+        }
+
+        .pos-mockup {
+            background: var(--ink);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, .04);
+            position: relative;
+            overflow: hidden
+        }
+
+        .pos-mockup::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent), var(--gold))
+        }
+
+        .pos-screen {
+            background: #161614;
+            border-radius: 12px;
+            padding: 18px;
+            color: #fff
+        }
+
+        .pos-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, .07)
+        }
+
+        .pos-header h4 {
+            font-family: 'Sora', sans-serif;
+            font-size: .82rem;
+            font-weight: 600;
+            color: #fff
+        }
+
+        .pos-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(217, 95, 88, .18);
+            border: 1px solid rgba(217, 95, 88, .35);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: .68rem;
+            font-weight: 600;
+            color: var(--accent)
+        }
+
+        .pos-time {
+            font-size: .74rem;
+            color: #555
+        }
+
+        .pos-items {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 16px
+        }
+
+        .pos-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e1e1c;
+            border-radius: 7px;
+            padding: 10px 13px
+        }
+
+        .pos-item-name {
+            font-size: .79rem;
+            font-weight: 500
+        }
+
+        .pos-item-qty {
+            font-size: .68rem;
+            color: #555;
+            margin-left: 4px
+        }
+
+        .pos-item-price {
+            font-size: .79rem;
+            color: var(--gold-light);
+            font-weight: 600
+        }
+
+        .pos-total {
+            background: var(--accent);
+            border-radius: 8px;
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .pos-total span {
+            font-weight: 700;
+            font-size: .95rem;
+            color: #fff
+        }
+
+        .pos-total-label {
+            font-size: .74rem;
+            font-weight: 400;
+            opacity: .85
+        }
+
+        .pos-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px
+        }
+
+        .pos-action-btn {
+            border: none;
+            border-radius: 7px;
+            padding: 10px;
+            font-family: 'Sora', sans-serif;
+            font-size: .78rem;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .pos-action-btn.cash {
+            background: #222220;
+            color: #888
+        }
+
+        .pos-action-btn.card {
+            background: #fff;
+            color: var(--ink)
+        }
+
+        .float-tag {
+            position: absolute;
+            background: #fff;
+            border-radius: 10px;
+            padding: 10px 16px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Sora', sans-serif;
+            font-size: .78rem;
+            font-weight: 600;
+            animation: floatY 4s ease-in-out infinite
+        }
+
+        .float-tag.t2 {
+            bottom: 24px;
+            right: 0;
+            animation-delay: 1.5s
+        }
+
+        @keyframes floatY {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-9px)
+            }
+        }
+
+        /* STATS */
+        .stats {
+            background: var(--dark-bg);
+            color: #fff;
+            padding: 64px 5%;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr)
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px 10px;
+            border-right: 1px solid rgba(255, 255, 255, .07)
+        }
+
+        .stat-item:last-child {
+            border-right: none
+        }
+
+        .stat-number {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 3.4rem;
+            font-weight: 600;
+            color: var(--gold-light);
+            line-height: 1;
+            margin-bottom: 8px
+        }
+
+        .stat-label {
+            font-size: .72rem;
+            color: rgba(255, 255, 255, .45);
+            font-weight: 400;
+            letter-spacing: .07em;
+            text-transform: uppercase
+        }
+
+        /* ── ORDERING SPLIT — complete redesign ── */
+        .ordering-split {
+            background: var(--white);
+            padding: 0
+        }
+
+        .ordering-split-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 800px;
+        }
+
+        /* LEFT: cards panel */
+        .ordering-content {
+            padding: 72px 5%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #f0ede8;
+        }
+
+        /* RIGHT: image panel with heading overlaid on top */
+        .ordering-visual {
+            position: relative;
+            overflow: hidden;
+            background: #f0ede8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* heading pinned inside the image panel at top */
+        .ordering-visual-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 2;
+            padding: 40px 40px 32px;
+            background: #f0ede8;
+        }
+
+        .ordering-visual-header .section-eyebrow {
+            margin-bottom: 10px
+        }
+
+        .ordering-visual-header h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.15;
+            margin-bottom: 8px;
+        }
+
+        .ordering-visual-header p {
+            font-size: .82rem;
+            color: var(--muted);
+            font-weight: 300;
+            line-height: 1.65;
+            max-width: 380px;
+        }
+
+        /* gif sits below the header overlay */
+        .ordering-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            display: block;
+        }
+
+        /* SHARED LABELS */
+        .section-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .7rem;
+            font-weight: 600;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px
+        }
+
+        .section-eyebrow::before {
+            content: '';
+            width: 20px;
+            height: 1.5px;
+            background: var(--accent)
+        }
+
+        .section-title-lg {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+            line-height: 1.15;
+            color: var(--ink);
+            margin-bottom: 10px;
+            font-weight: 800
+        }
+
+        .section-sub {
+            font-size: .9rem;
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 480px;
+            margin-bottom: 36px;
+            font-weight: 300
+        }
+
+        /* ORDER CARDS */
+        .order-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px
+        }
+
+        .order-card {
+            background: var(--off-white);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 24px 20px;
+            transition: all .22s;
+            cursor: default
+        }
+
+        .order-card:hover {
+            border-color: var(--accent);
+            background: var(--accent-pale);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm)
+        }
+
+        .order-card img {
+            height: 72px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 14px
+        }
+
+        .order-card-icon {
+            font-size: 1.3rem;
+            margin-bottom: 7px
+        }
+
+        .order-card h4 {
+            font-size: .88rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 5px
+        }
+
+        .order-card p {
+            font-size: .78rem;
+            color: var(--muted);
+            font-weight: 300;
+            line-height: 1.55
+        }
+
+        /* SECTION BASE */
+        section {
+            padding: 90px 5%
+        }
+
+        /* PAYMENTS */
+        .payments {
+            background: var(--off-white)
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px
+        }
+
+        .payment-method {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 36px 20px;
+            text-align: center;
+            transition: all .22s
+        }
+
+        .payment-method:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px)
+        }
+
+        .pm-icon {
+            height: 64px;
+            width: auto;
+            margin: 0 auto 16px;
+            object-fit: contain
+        }
+
+        .payment-method span {
+            font-size: .8rem;
+            font-weight: 600;
+            color: var(--text);
+            display: block;
+            text-transform: uppercase;
+            letter-spacing: .07em
+        }
+
+        /* INTEGRATIONS */
+        .integrations {
+            background: var(--white)
+        }
+
+        .int-categories {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px
+        }
+
+        .int-cat {
+            background: var(--off-white);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 44px 36px;
+            text-align: center;
+            transition: all .22s
+        }
+
+        .int-cat:hover {
+            border-color: var(--gold);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px)
+        }
+
+        .int-logos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 28px
+        }
+
+        .int-cat h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 8px;
+            letter-spacing: .02em
+        }
+
+        .int-cat p {
+            font-size: .86rem;
+            color: var(--muted);
+            font-weight: 300;
+            line-height: 1.65
+        }
+
+        /* MARKETING */
+        .marketing {
+            background: var(--off-white)
+        }
+
+        .mktg-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px
+        }
+
+        .mktg-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 36px;
+            transition: all .22s
+        }
+
+        .mktg-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md)
+        }
+
+        .mktg-card-img {
+            height: 48px;
+            width: auto;
+            object-fit: contain;
+            margin-bottom: 20px
+        }
+
+        .mktg-card h3 {
+            font-family: 'Sora', sans-serif;
+            font-size: .95rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--ink)
+        }
+
+        .mktg-card p {
+            font-size: .84rem;
+            color: var(--muted);
+            line-height: 1.7;
+            font-weight: 300
+        }
+
+        /* CLOUD */
+        .cloud {
+            background: var(--dark-bg);
+            color: #fff
+        }
+
+        .cloud .section-eyebrow {
+            color: var(--gold-light)
+        }
+
+        .cloud .section-eyebrow::before {
+            background: var(--gold-light)
+        }
+
+        .cloud .section-title-lg {
+            color: #fff
+        }
+
+        .cloud .section-sub {
+            color: rgba(255, 255, 255, .5)
+        }
+
+        .cloud-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px
+        }
+
+        .cloud-card {
+            text-align: center;
+            /* centers text + image */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* centers horizontally */
+            justify-content: center;
+        }
+
+        .cloud-img {
+            width: 40px;
+            height: auto;
+            margin-bottom: 12px;
+        }
+
+        .cloud-card:hover {
+            background: rgba(102, 29, 29, 0.07);
+            border-color: var(--gold-light)
+        }
+
+        .cloud-icon {
+            font-size: 1.8rem;
+            margin-bottom: 14px
+        }
+
+        .cloud-card h4 {
+            font-size: .84rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px
+        }
+
+        .cloud-card p {
+            font-size: .76rem;
+            color: rgba(255, 255, 255, .45);
+            font-weight: 300;
+            line-height: 1.6
+        }
+
+        /* PARTNERS */
+        .partners {
+            background: var(--white)
+        }
+
+        .partner-categories {
+            display: flex;
+            flex-direction: column;
+            gap: 36px
+        }
+
+        .partner-cat-label {
+            font-size: .68rem;
+            font-weight: 600;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 14px
+        }
+
+        .partner-logos {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px
+        }
+
+        .partner-logo {
+            background: var(--off-white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: .76rem;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: .04em;
+            transition: all .2s
+        }
+
+        .partner-logo:hover {
+            border-color: var(--accent);
+            color: var(--accent)
+        }
+
+        /* HOW */
+        .how {
+            background: var(--light-bg)
+        }
+
+        .how-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            position: relative
+        }
+
+        .how-steps::before {
+            content: '';
+            position: absolute;
+            top: 28px;
+            left: calc(16.66% + 20px);
+            right: calc(16.66% + 20px);
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent), var(--gold));
+            z-index: 0
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 1
+        }
+
+        .step-num {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #fff;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            border: 3px solid var(--light-bg);
+            box-shadow: 0 0 0 1px var(--accent)
+        }
+
+        .step h3 {
+            font-family: 'Sora', sans-serif;
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--ink)
+        }
+
+        .step p {
+            font-size: .82rem;
+            color: var(--muted);
+            line-height: 1.65;
+            font-weight: 300
+        }
+
+        /* LOCATIONS */
+        .locations {
+            background: var(--white)
+        }
+
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px
+        }
+
+        .location-card {
+            background: var(--off-white);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 24px;
+            transition: all .22s
+        }
+
+        .location-card:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-sm)
+        }
+
+        .location-flag {
+            font-size: 1.4rem;
+            margin-bottom: 10px
+        }
+
+        .location-card h4 {
+            font-size: .84rem;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 6px
+        }
+
+        .location-card p {
+            font-size: .78rem;
+            color: var(--muted);
+            line-height: 1.6;
+            font-weight: 300
+        }
+
+        /* CTA */
+        .cta-section {
+            background: var(--accent);
+            padding: 100px 5%;
+            text-align: center;
+            position: relative;
+            overflow: hidden
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 700px;
+            height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, .15), transparent 65%);
+            pointer-events: none
+        }
+
+        .cta-section h2 {
+            font-size: clamp(2.2rem, 4vw, 3.4rem);
+            color: #fff;
+            margin-bottom: 16px
+        }
+
+        .cta-section p {
+            color: rgba(255, 255, 255, .7);
+            font-size: .95rem;
+            max-width: 440px;
+            margin: 0 auto 40px;
+            font-weight: 300;
+            line-height: 1.75
+        }
+
+        .cta-btns {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+        .btn-cta-primary {
+            background: #fff;
+            color: var(--accent);
+            padding: 15px 34px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: .88rem;
+            letter-spacing: .04em;
+            transition: all .25s
+        }
+
+        .btn-cta-primary:hover {
+            background: var(--gold-light);
+            color: var(--ink)
+        }
+
+        .btn-cta-outline {
+            background: transparent;
+            color: #fff;
+            padding: 15px 34px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: .88rem;
+            border: 1.5px solid rgba(255, 255, 255, .4);
+            transition: all .25s
+        }
+
+        .btn-cta-outline:hover {
+            border-color: #fff;
+            background: rgba(255, 255, 255, .1)
+        }
+
+        /* CONTACT */
+        .contact {
+            background: var(--off-white)
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: start
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .form-group label {
+            font-size: .72rem;
+            font-weight: 600;
+            color: var(--text);
+            letter-spacing: .07em;
+            text-transform: uppercase
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Sora', sans-serif;
+            font-size: .86rem;
+            color: var(--text);
+            background: var(--white);
+            transition: border-color .2s;
+            outline: none
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--accent)
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical
+        }
+
+        .btn-submit {
+            background: var(--ink);
+            color: #fff;
+            padding: 13px 28px;
+            border-radius: 8px;
+            border: none;
+            font-family: 'Sora', sans-serif;
+            font-size: .84rem;
+            font-weight: 600;
+            letter-spacing: .05em;
+            cursor: pointer;
+            transition: all .25s;
+            align-self: flex-start
+        }
+
+        .btn-submit:hover {
+            background: var(--accent)
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 24px
+        }
+
+        .contact-detail {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start
+        }
+
+        .contact-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--accent-pale);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0
+        }
+
+        .contact-detail h4 {
+            font-size: .78rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--ink);
+            letter-spacing: .05em;
+            text-transform: uppercase
+        }
+
+        .contact-detail p,
+        .contact-detail a {
+            font-size: .86rem;
+            color: var(--muted);
+            font-weight: 300;
+            line-height: 1.6;
+            text-decoration: none
+        }
+
+        .contact-detail a:hover {
+            color: var(--accent)
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--dark-bg);
+            color: rgba(255, 255, 255, .4);
+            padding: 60px 5% 36px
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 48px
+        }
+
+        .footer-brand p {
+            font-size: .82rem;
+            line-height: 1.7;
+            max-width: 240px;
+            font-weight: 300;
+            margin-top: 14px
+        }
+
+        .footer-logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #fff
+        }
+
+        .footer-logo-text span {
+            color: var(--accent)
+        }
+
+        .footer-col h5 {
+            color: #fff;
+            font-size: .68rem;
+            font-weight: 600;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            margin-bottom: 18px
+        }
+
+        .footer-col ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .footer-col a {
+            color: rgba(255, 255, 255, .4);
+            text-decoration: none;
+            font-size: .82rem;
+            transition: color .2s;
+            font-weight: 300
+        }
+
+        .footer-col a:hover {
+            color: var(--gold)
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, .07);
+            padding-top: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: .76rem
+        }
+
+        /* MOBILE MENU */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--off-white);
+            z-index: 199;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 28px
+        }
+
+        .mobile-menu.open {
+            display: flex
+        }
+
+        .mobile-menu a {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--ink);
+            text-decoration: none
+        }
+
+        .mobile-menu .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            font-size: 1.4rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--ink)
+        }
+
+        /* REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .6s ease, transform .6s ease
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: none
+        }
+
+        /* RESPONSIVE */
+        @media(max-width:1100px) {
+            .int-categories {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .cloud-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .payment-methods {
+                grid-template-columns: repeat(3, 1fr)
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .locations-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .stat-item {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, .07)
+            }
+        }
+
+        @media(max-width:900px) {
+            .ordering-split-inner {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto
+            }
+
+            .ordering-visual {
+                min-height: 480px
+            }
+
+            .ordering-visual-header {
+                padding: 28px 28px 24px
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 90px 5% 60px;
+                gap: 50px
+            }
+
+            .hero-content {
+                padding: 0 5%
+            }
+
+            .hero-visual {
+                padding: 0 5%;
+                order: -1
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:768px) {
+
+            .mktg-grid,
+            .how-steps {
+                grid-template-columns: 1fr
+            }
+
+            .how-steps::before {
+                display: none
+            }
+
+            .payment-methods {
+                grid-template-columns: repeat(3, 1fr)
+            }
+
+            .nav-links {
+                display: none
+            }
+
+            .hamburger {
+                display: flex
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center
+            }
+
+            .int-categories,
+            .cloud-grid,
+            .locations-grid {
+                grid-template-columns: 1fr
+            }
+
+            .float-tag.t2 {
+                bottom: 10px;
+                right: 0
+            }
+        }
+
+        @media(max-width:480px) {
+            .stats {
+                grid-template-columns: 1fr
+            }
+
+            .hero-btns,
+            .cta-btns {
+                flex-direction: column;
+                align-items: flex-start
+            }
+
+            .cta-btns {
+                align-items: center
+            }
+
+            .payment-methods {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .order-grid {
+                grid-template-columns: 1fr
+            }
+        }
+
+        .cloud-img {
+            width: 40px;
+            /* adjust size here */
+            height: auto;
+            margin-bottom: 10px;
+            object-fit: contain;
+        }
+
+        .cloud-card {
+            text-align: center;
+        }
+
+        .cloud {
+            background: linear-gradient(to right, #0f172a, #1e293b);
+            padding: 60px 20px;
+        }
+
+        .cloud-card {
+            background-color: grey;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .partner-cat-label {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #999;
+            margin-bottom: 1.25rem;
+        }
+
+        .partner-logos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .logo-tile {
+            background: #fff;
+            border: 0.5px solid rgba(0, 0, 0, 0.12);
+            border-radius: 12px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 16px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .logo-tile:hover {
+            border-color: rgba(0, 0, 0, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .logo-tile img {
+            max-width: 100%;
+            max-height: 40px;
+            object-fit: contain;
+            opacity: 0.75;
+            transition: opacity 0.2s;
+        }
+
+        .logo-tile:hover img {
+            opacity: 1;
+        }
+
+        .partner-category {
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAV -->
+    <nav id="mainNav">
+        <a href="#" class="nav-logo">
+            <img src="https://www.linkpos.com.au/wp-content/uploads/2022/02/logo.png" alt="LinkPOS" class="nav-logo-img"
+                loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+            <span class="nav-logo-text">Link<span>POS</span></span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#ordering">Ordering</a></li>
+            <li><a href="#payments">Payments</a></li>
+            <li><a href="#integrations">Integration</a></li>
+            <li><a href="#marketing">Marketing</a></li>
+            <li><a href="#cloud">Cloud</a></li>
+            <li><a href="#partners">Partners</a></li>
+            <li><a href="#contact" class="nav-cta">Contact Us</a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </nav>
+
+    <!-- MOBILE MENU -->
+    <div class="mobile-menu" id="mobileMenu">
+        <button class="close-btn" id="closeMenu">✕</button>
+        <a href="#ordering" onclick="closeMobile()">Ordering</a>
+        <a href="#payments" onclick="closeMobile()">Payments</a>
+        <a href="#integrations" onclick="closeMobile()">Integration</a>
+        <a href="#marketing" onclick="closeMobile()">Marketing</a>
+        <a href="#cloud" onclick="closeMobile()">Cloud</a>
+        <a href="#partners" onclick="closeMobile()">Partners</a>
+        <a href="#contact" onclick="closeMobile()" style="color:var(--accent)">Contact Us →</a>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-eyebrow">Australia & New Zealand's Hospitality POS</div>
+            <h1>One POS<br><em>Does All</em></h1>
+            <div class="hero-rule"></div>
+            <p class="hero-desc">From single cafés to multi-venue restaurant groups — LinkPOS handles orders, payments,
+                delivery, marketing, and your entire operation. No lock-in contracts.</p>
+            <div class="hero-btns">
+                <a href="#contact" class="btn-primary">Get Started Today</a>
+                <a href="#ordering" class="btn-outline">Explore Features ↓</a>
+            </div>
+            <div class="trust-strip">
+                <span class="trust-label">Built for</span>
+                <span class="trust-pill">Café</span>
+                <span class="trust-pill">Bar</span>
+                <span class="trust-pill">Restaurant</span>
+                <span class="trust-pill">Hotel</span>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="pos-mockup">
+                <div class="pos-screen">
+                    <div class="pos-header">
+                        <div style="display:flex;align-items:center;gap:10px">
+                            <h4>Table 7</h4>
+                            <span class="pos-badge">Order #142</span>
+                        </div>
+                        <span class="pos-time">12:34 PM</span>
+                    </div>
+                    <div class="pos-items">
+                        <div class="pos-item"><span class="pos-item-name">Wagyu Burger <span
+                                    class="pos-item-qty">×2</span></span><span class="pos-item-price">$52.00</span>
+                        </div>
+                        <div class="pos-item"><span class="pos-item-name">Truffle Fries <span
+                                    class="pos-item-qty">×1</span></span><span class="pos-item-price">$14.00</span>
+                        </div>
+                        <div class="pos-item"><span class="pos-item-name">Craft Beer <span
+                                    class="pos-item-qty">×2</span></span><span class="pos-item-price">$22.00</span>
+                        </div>
+                        <div class="pos-item"><span class="pos-item-name">Latte <span
+                                    class="pos-item-qty">×1</span></span><span class="pos-item-price">$6.50</span></div>
+                    </div>
+                    <div class="pos-total">
+                        <span class="pos-total-label">Total</span>
+                        <span>$94.50</span>
+                    </div>
+                    <div class="pos-actions">
+                        <button class="pos-action-btn cash">Cash</button>
+                        <button class="pos-action-btn card">Card ›</button>
+                    </div>
+                </div>
+            </div>
+            <div class="float-tag t2"><span>✅</span> Payment received!</div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+
+    <!-- ORDERING SPLIT: cards LEFT, image RIGHT with heading overlay -->
+    <div class="ordering-split" id="ordering">
+        <div class="ordering-split-inner">
+            <div class="ordering-content">
+                <div class="order-grid">
+                    <div class="order-card reveal"><img src="iPad-Order.png"
+                            style="height:72px;object-fit:contain;margin-bottom:14px" alt="iPad Order">
+                        <h4>iPad Order</h4>
+                        <p>Fast, intuitive iPad-based ordering for your floor staff.</p>
+                    </div>
+                    <div class="order-card reveal"><img src="Kiosk-Order.png"
+                            style="height:72px;object-fit:contain;margin-bottom:14px" alt="Kiosk Order">
+                        <h4>Kiosk Order</h4>
+                        <p>Self-service kiosks to reduce wait times and labour costs.</p>
+                    </div>
+                    <div class="order-card reveal"><img src="APP-Order.png"
+                            style="height:72px;object-fit:contain;margin-bottom:14px" alt="App Order">
+                        <h4>App Order</h4>
+                        <p>Your own branded mobile app for customer ordering.</p>
+                    </div>
+                    <div class="order-card reveal"><img src="QR-Code-Order.png"
+                            style="height:72px;object-fit:contain;margin-bottom:14px" alt="QR Code">
+                        <h4>QR Code Order</h4>
+                        <p>Guests scan and order directly from their phone at the table.</p>
+                    </div>
+                    <div class="order-card reveal"><img src="Self-Service-Order.png"
+                            style="height:72px;object-fit:contain;margin-bottom:14px" alt="Self Service">
+                        <h4>Self Service</h4>
+                        <p>Contactless ordering for dine-in or takeaway queues.</p>
+                    </div>
+                    <div class="order-card reveal"><img src="Website-Order.png"
+                            style="height:72px;object-fit:contain;margin-bottom:14px" alt="Website Order">
+                        <h4>Website Order</h4>
+                        <p>Accept online orders directly through your website.</p>
+                    </div>
+                    <div class="order-card reveal"><img src="Mini-Program-Order-1.png"
+                            style="height:72px;object-fit:contain;margin-bottom:14px" alt="Mini Program">
+                        <h4>Mini Program</h4>
+                        <p>WeChat Mini Program ordering for your Chinese customer base.</p>
+                    </div>
+                    <div class="order-card reveal"><img src="dualscreen.jpg"
+                            style="height:72px;object-fit:contain;margin-bottom:14px" alt="Dual Screen">
+                        <h4>Dual Screen</h4>
+                        <p>Customer-facing display for order confirmation and upsells.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: heading pinned at top, gif below -->
+            <div class="ordering-visual">
+                <div class="ordering-visual-header">
+                    <div class="section-eyebrow">Ordering</div>
+                    <h2>Every Way Your Customers<br>Want to Order</h2>
+                    <img src="animation.gif" alt="LinkPOS Terminal in action">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <section class="payments" id="payments">
+        <div class="section-eyebrow">Payments</div>
+        <h2 class="section-title-lg">Accept Every Payment, Every Time</h2>
+        <p class="section-sub">Competitive flat rates, no surprises. LinkPOS supports all the payment methods your
+            customers expect — from tap-and-go to WeChat Pay.</p>
+        <div class="payment-methods reveal">
+            <div class="payment-method"><img src="pay-1.png" class="pm-icon" alt="In Store"><span>In Store</span>
+            </div>
+            <div class="payment-method"><img src="eftpos-1.png" class="pm-icon" alt="EFTPOS"><span>EFTPOS</span>
+            </div>
+            <div class="payment-method"><img src="online-payment-1.png" class="pm-icon" alt="Online"><span>Online</span>
+            </div>
+            <div class="payment-method"><img src="paypal-1-1.png" class="pm-icon" alt="PayPal"><span>PayPal</span>
+            </div>
+            <div class="payment-method"><img src="debit-card-1.png" class="pm-icon" alt="Credit Card"><span>Credit
+                    Card</span></div>
+            <div class="payment-method"><img src="google-pay-1.png" class="pm-icon" alt="Google Pay"><span>Google
+                    Pay</span></div>
+            <div class="payment-method"><img src="recharge.png" class="pm-icon" alt="Recharge"><span>Recharge</span>
+            </div>
+            <div class="payment-method"><img src="apple-pay-1.png" class="pm-icon" alt="Apple Pay"><span>Apple
+                    Pay</span></div>
+            <div class="payment-method"><img src="member-card-1.png" class="pm-icon" alt="Loyalty"><span>Loyalty</span>
+            </div>
+            <div class="payment-method"><img src="wechat-pay-1.png" class="pm-icon" alt="WeChat Pay"><span>WeChat
+                    Pay</span></div>
+            <div class="payment-method"><img src="stripe.png" class="pm-icon" alt="Stripe"><span>Stripe</span></div>
+            <div class="payment-method"><img src="alipay-1.png" class="pm-icon" alt="Alipay"><span>Alipay</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTEGRATIONS -->
+    <section class="integrations" id="integrations">
+        <div class="section-eyebrow">Integrations</div>
+        <h2 class="section-title-lg">Connects With the Tools You Already Use</h2>
+        <p class="section-sub">LinkPOS integrates seamlessly with your accounting, delivery, finance, and eCommerce
+            platforms — out of the box.</p>
+        <div class="int-categories">
+            <div class="int-cat reveal">
+                <div class="int-logos"><img src="xero.png" style="height:64px;object-fit:contain" alt="Xero"><img
+                        src="myob.png" style="height:64px;object-fit:contain" alt="MYOB"><img src="qb.png"
+                        style="height:64px;object-fit:contain" alt="QB"><img src="wave.png"
+                        style="height:64px;object-fit:contain" alt="Wave"></div>
+                <h4>Accounting</h4>
+                <p>Xero, MYOB, and more — auto-sync your financials without lifting a finger.</p>
+            </div>
+            <div class="int-cat reveal">
+                <div class="int-logos"><img src="Uber-Eats.png" style="height:64px;object-fit:contain"
+                        alt="Uber Eats"><img src="Menulog.png" style="height:64px;object-fit:contain" alt="Menulog"><img
+                        src="Deliveroo.png" style="height:64px;object-fit:contain" alt="Deliveroo"><img src="easi.jpg"
+                        style="height:64px;object-fit:contain" alt="Easi"></div>
+                <h4>Delivery</h4>
+                <p>Uber Eats, DoorDash, GoPeople, and other platforms connect directly to your POS.</p>
+            </div>
+            <div class="int-cat reveal">
+                <div class="int-logos"><img src="ANZ.png" style="height:64px;object-fit:contain" alt="ANZ"><img
+                        src="CBA.png" style="height:64px;object-fit:contain" alt="CBA"><img src="WBC.png"
+                        style="height:64px;object-fit:contain" alt="WBC"><img src="NAB.png"
+                        style="height:64px;object-fit:contain" alt="NAB"></div>
+                <h4>Finance</h4>
+                <p>Link with your bank and finance partners for streamlined cash flow management.</p>
+            </div>
+            <div class="int-cat reveal">
+                <div class="int-logos"><img src="woocommerce.png" style="height:64px;object-fit:contain"
+                        alt="WooCommerce"><img src="shopify.png" style="height:64px;object-fit:contain"
+                        alt="Shopify"><img src="ebay.png" style="height:64px;object-fit:contain" alt="eBay"><img
+                        src="amazon.png" style="height:64px;object-fit:contain" alt="Amazon"></div>
+                <h4>eCommerce</h4>
+                <p>Sync with online stores and marketplaces to unify your inventory and sales.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- MARKETING -->
+    <section class="marketing" id="marketing">
+        <div class="section-eyebrow">Marketing</div>
+        <h2 class="section-title-lg">Built-In Marketing That Drives More Customers</h2>
+        <p class="section-sub">Unlike other POS systems, LinkPOS actively helps grow your customer base with
+            integrated
+            marketing tools.</p>
+        <div class="mktg-grid">
+            <div class="mktg-card reveal"><img src="marketing-5.png" class="mktg-card-img" alt="Google My Business">
+                <h3>Google My Business</h3>
+                <p>Optimise and manage your Google Business profile directly from LinkPOS — appear in more local
+                    searches and get found by nearby customers.</p>
+            </div>
+            <div class="mktg-card reveal"><img src="marketing-3.png" class="mktg-card-img" alt="Google SEO">
+                <h3>Google SEO</h3>
+                <p>Built-in SEO tools to help your venue rank higher in Google search results and drive organic
+                    traffic
+                    to your online ordering page.</p>
+            </div>
+            <div class="mktg-card reveal"><img src="marketing-2.png" class="mktg-card-img" alt="Local Marketing">
+                <h3>Local Community Marketing</h3>
+                <p>Target customers in your local area with geo-targeted promotions, community deals, and
+                    neighbourhood-level marketing campaigns.</p>
+            </div>
+            <div class="mktg-card reveal"><img src="marketing-6.png" class="mktg-card-img" alt="Multi-Culture">
+                <h3>Multi-Culture Marketing</h3>
+                <p>Reach diverse customer segments with localised marketing in multiple languages — including
+                    Chinese
+                    and other multicultural communities.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CLOUD -->
+    <section class="cloud" id="cloud">
+        <div class="section-eyebrow">Cloud Server</div>
+        <h2 class="section-title-lg">Enterprise Cloud Infrastructure</h2>
+        <p class="section-sub">
+            Your data is always safe, always accessible. LinkPOS runs on enterprise-grade cloud
+            servers so your venue never misses a beat.
+        </p>
+
+        <div class="cloud-grid">
+            <div class="cloud-card reveal">
+                <img src="backup.png" class="cloud-img" alt="Cloud Backup">
+                <h4>Cloud Backup</h4>
+                <p>Never Lose your Data</p>
+            </div>
+            <div class="cloud-card reveal">
+                <img src="mobile-phone.png" class="cloud-img" alt="Cloud Backup">
+                <h4>Real Time Monitoring</h4>
+                <p>Monitor your business from anywhere</p>
+            </div>
+
+            <div class="cloud-card reveal">
+                <img src="statistics.png" class="cloud-img" alt="Cloud Backup">
+                <h4>Automated sales report</h4>
+                <p>Automated sales report
+                    sent to your email</p>
+            </div>
+            <div class="cloud-card reveal">
+                <img src="system.png" class="cloud-img" alt="Cloud Backup">
+                <h4>Third party platform integration</h4>
+                <p>Intrgrate with your Existing Technology</p>
+            </div>
+        </div>
+    </section>
+    <!-- PARTNERS -->
+    <section class="partners" id="partners">
+        <div class="section-eyebrow">Business Partners</div>
+        <h2 class="section-title-lg">Our trusted partner network</h2>
+        <p class="section-sub">
+            LinkPOS is backed by a strong ecosystem of payment, delivery,
+            legal, recruitment, and financial partners.
+        </p>
+
+        <div class="partner-categories reveal">
+
+            <div class="partner-category">
+                <div class="partner-cat-label">Payment Partners</div>
+                <div class="partner-logos">
+                    <div class="logo-tile"><img src="P1.png" alt="Partner 1"></div>
+                    <div class="logo-tile"><img src="P2.png" alt="Partner 2"></div>
+                    <div class="logo-tile"><img src="P3.png" alt="Partner 3"></div>
+                    <div class="logo-tile"><img src="china-payment.png" alt="China Payment"></div>
+                    <div class="logo-tile"><img src="windcave.png" alt="Windcave"></div>
+                    <div class="logo-tile"><img src="P6-1.png" alt="Partner 6"></div>
+                </div>
+            </div>
+
+            <div class="partner-category">
+                <div class="partner-cat-label">Consulting Partners</div>
+                <div class="partner-logos">
+                    <div class="logo-tile"><img src="Legal-Consultant.png" alt="Legal Consultant"></div>
+                    <div class="logo-tile"><img src="Financial-Consultant.png" alt="Financial Consultant"></div>
+                    <div class="logo-tile"><img src="Recruit-Consultant.png" alt="Recruit Consultant"></div>
+                </div>
+            </div>
+
+            <div class="partner-category">
+                <div class="partner-cat-label">Delivery Partners</div>
+                <div class="partner-logos">
+                    <div class="logo-tile"><img src="gopeople.png" alt="Go People"></div>
+                    <div class="logo-tile"><img src="P5.png" alt="Partner 5"></div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how">
+        <div class="section-eyebrow">How It Works</div>
+        <h2 class="section-title-lg">Up and Running in Under an Hour</h2>
+        <p class="section-sub">No IT team needed. No complicated setup. Just configure your menu and start taking
+            orders.</p>
+        <div class="how-steps">
+            <div class="step reveal">
+                <div class="step-num">1</div>
+                <h3>Contact Us</h3>
+                <p>Reach our Australian team by phone or email. We'll assess your venue's needs and recommend the
+                    right
+                    setup.</p>
+            </div>
+            <div class="step reveal">
+                <div class="step-num">2</div>
+                <h3>Set Up Your System</h3>
+                <p>Our team sets up your hardware, imports your menu, and configures integrations. We handle the
+                    hard
+                    work.</p>
+            </div>
+            <div class="step reveal">
+                <div class="step-num">3</div>
+                <h3>Start Selling</h3>
+                <p>Go live with full support from day one. Take orders, accept payments, and grow your business.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOCATIONS -->
+    <section class="locations">
+        <div class="section-eyebrow">Locations</div>
+        <h2 class="section-title-lg">Nationwide Coverage Across Australia & New Zealand</h2>
+        <p class="section-sub">With offices in every major state and New Zealand, expert local support is always
+            close
+            by.</p>
+        <div class="locations-grid">
+            <div class="location-card reveal">
+                <div class="location-flag"></div>
+                <h4>New South Wales</h4>
+                <p>Suite 401, 13-15 Lyonpark Road, Macquarie Park NSW 2134</p>
+            </div>
+            <div class="location-card reveal">
+                <div class="location-flag"></div>
+                <h4>Queensland</h4>
+                <p>84 Coventry Cct Carindale QLD 4152<br>PO BOX 258 Carina QLD 4152</p>
+            </div>
+            <div class="location-card reveal">
+                <div class="location-flag"></div>
+                <h4>Tasmania</h4>
+                <p>231 Sandy Bay Road Sandy Bay TAS 7005<br>PO Box 2121 Lower Sandy Bay TAS 7005</p>
+            </div>
+            <div class="location-card reveal">
+                <div class="location-flag"></div>
+                <h4>Victoria</h4>
+                <p>Level 1, 480 Collins Street, Melbourne VIC 3000</p>
+            </div>
+            <div class="location-card reveal">
+                <div class="location-flag"></div>
+                <h4>South Australia</h4>
+                <p>177 Gilbert St, Adelaide SA 5000</p>
+            </div>
+            <div class="location-card reveal">
+                <div class="location-flag"></div>
+                <h4>New Zealand</h4>
+                <p>Level 2, Wintec House, Hamilton Central, Hamilton 3240</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact">
+        <div class="contact-grid">
+            <div class="reveal">
+                <div class="section-eyebrow">Contact</div>
+                <h2 class="section-title-lg">How Can We Help?</h2>
+                <p class="section-sub">Fill out the form and our team will get back to you as soon as possible. Or
+                    call
+                    our national hotline.</p>
+                <div class="contact-info">
+                    <div class="contact-detail">
+                        <div class="contact-icon">📞</div>
+                        <div>
+                            <h4>National Sales & Service Hotline</h4><a href="tel:1800567899">1800 56 78 99</a>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="contact-icon">✉️</div>
+                        <div>
+                            <h4>Email Us</h4><a href="mailto:info@linkpos.com.au">info@linkpos.com.au</a>
+                        </div>
+                    </div>
+                    <div class="contact-detail">
+                        <div class="contact-icon">🌐</div>
+                        <div>
+                            <h4>Languages Supported</h4>
+                            <p>English · 简体中文 · हिन्दी</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal">
+                <div class="contact-form">
+                    <div class="form-group"><label for="name">Your Name</label><input type="text" id="name"
+                            placeholder="John Smith"></div>
+                    <div class="form-group"><label for="email">Your Email</label><input type="email" id="email"
+                            placeholder="john@yourrestaurant.com.au"></div>
+                    <div class="form-group"><label for="phone">Phone Number</label><input type="tel" id="phone"
+                            placeholder="0400 000 000"></div>
+                    <div class="form-group"><label for="subject">I'd Like To Ask About…</label>
+                        <select id="subject">
+                            <option value="">Select a topic</option>
+                            <option>POS System Setup</option>
+                            <option>Ordering Solutions</option>
+                            <option>Payment Integration</option>
+                            <option>Pricing & Plans</option>
+                            <option>Technical Support</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label for="message">Message</label><textarea id="message"
+                            placeholder="Tell us about your venue and what you need…"></textarea></div>
+                    <button class="btn-submit" onclick="handleSubmit(this)">Send Message →</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+        <h2>Ready to Transform Your Venue?</h2>
+        <p>Join restaurants, cafés, bars, and hotels across Australia and New Zealand already running on LinkPOS.
+        </p>
+        <div class="cta-btns">
+            <a href="#contact" class="btn-cta-primary">Get Started Today</a>
+            <a href="tel:1800567899" class="btn-cta-outline">📞 Call 1800 56 78 99</a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="footer-logo-text">Link<span>POS</span></div>
+                <p>Australia's most versatile restaurant POS system. Built for hospitality, loved by operators
+                    across
+                    Australia and New Zealand.</p>
+            </div>
+            <div class="footer-col">
+                <h5>Product</h5>
+                <ul>
+                    <li><a href="#ordering">Ordering</a></li>
+                    <li><a href="#payments">Payments</a></li>
+                    <li><a href="#integrations">Integrations</a></li>
+                    <li><a href="#cloud">Cloud Server</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Solutions</h5>
+                <ul>
+                    <li><a href="#">Cafés</a></li>
+                    <li><a href="#">Restaurants</a></li>
+                    <li><a href="#">Bars & Pubs</a></li>
+                    <li><a href="#">Hotels</a></li>
+                    <li><a href="#">Food Trucks</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h5>Company</h5>
+                <ul>
+                    <li><a href="#partners">Partners</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                    <li><a href="https://www.linkpos.com.au/zh/">中文版</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2024 Link Group Pty Ltd. All rights reserved.</span>
+            <span>Hotline: <a href="tel:1800567899" style="color:var(--gold-light);text-decoration:none">1800 56 78
+                    99</a> · <a href="mailto:info@linkpos.com.au"
+                    style="color:var(--gold-light);text-decoration:none">info@linkpos.com.au</a></span>
+            <span>Made with ❤️ in Australia 🇦🇺</span>
+        </div>
+    </footer>
+
+    <script>
+        const nav = document.getElementById('mainNav');
+        window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 40));
+        document.getElementById('hamburger').addEventListener('click', () => document.getElementById('mobileMenu').classList.add('open'));
+        document.getElementById('closeMenu').addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('open'));
+        function closeMobile() { document.getElementById('mobileMenu').classList.remove('open') }
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible') });
+        }, { threshold: 0.08 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        function handleSubmit(btn) {
+            btn.textContent = '✓ Message Sent!';
+            btn.style.background = '#2a9d5c';
+            btn.disabled = true;
+            setTimeout(() => { btn.textContent = 'Send Message →'; btn.style.background = ''; btn.disabled = false }, 3000);
+        }
+    </script>
+</body>
+
+</html>
